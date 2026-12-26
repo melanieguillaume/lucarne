@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Lucarne</title>
+<meta name="description" content="Le ciel du jour et trois nouvelles à savoir.">
+<meta name="theme-color" content="#f3cdc8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#3a2a38" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/rond-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Caprasimo;font-display:swap;src:url(fonts/caprasimo.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(fonts/figtree.woff2) format('woff2')}
+:root{color-scheme:light dark;--wall:light-dark(#f3cdc8,#3a2a38);--wallink:light-dark(#432a3a,#f6e6ea);--shade:light-dark(#fbe6e2,#4b384a);--frame:light-dark(#7f9fc6,#6482ab);--frame2:light-dark(#6a8ab3,#4f6b92);--btn:light-dark(#4a6a96,#a9c3e6);--btnink:light-dark(#fff,#1d2a3d);--bg:light-dark(#fff,#241a24);--ink:light-dark(#432a3a,#f6e6ea);--soft:light-dark(#7b6172,#c4adbc);--line:light-dark(#f1dfe0,#46343f);--pop:light-dark(#f8e2a0,#e8cf86);--link:light-dark(#3f618f,#a9c3e6);--foot:light-dark(#dde7f3,#2c3547)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--btn);outline-offset:3px}
+.in{max-width:1180px;margin:auto;padding-inline:max(5vw,16px)}
+header{background:var(--wall);color:var(--wallink)}
+header .in{display:grid;grid-template-columns:minmax(0,300px) minmax(0,560px);gap:20px clamp(24px,4vw,56px);padding-block:clamp(20px,3vw,36px) clamp(22px,3vw,36px);align-items:center}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:clamp(34px,5.4vw,52px)}
+#scene{display:block;width:100%;height:auto}
+.wx{display:grid}
+#temp{font:400 clamp(64px,9vw,104px)/.95 Caprasimo,Georgia,serif}
+#cond{font-size:21px;font-weight:600;margin-top:8px}
+#det{margin-top:4px}
+#days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0 14px}
+#days button{background:var(--shade);border:0;border-radius:12px;padding:12px 4px;display:grid;gap:3px;justify-items:center;line-height:1.25;font-size:15px}
+#days button[aria-pressed=true]{background:var(--pop);color:#432a3a}
+#days svg{width:34px;height:34px}
+#days b{font-size:18px}
+.small{font-size:14px}
+#place{grid-column:1/-1;display:grid;gap:10px;justify-items:start}#src button{background:none;border:0;padding:0 4px;text-decoration:underline;min-height:0}
+header a{color:inherit}
+main{padding-block:clamp(28px,4vw,52px) 56px}
+main h2{font-size:clamp(28px,4vw,40px)}
+main{max-width:820px}
+.list{margin-top:14px}
+article{border-top:2px solid var(--line);padding:22px 0}
+.list article:first-child{border-top:0}
+article h3{font-size:clamp(23px,3vw,28px);line-height:1.18;margin:4px 0 8px}
+#extra{margin-top:38px}#extra h2{font-size:clamp(24px,3vw,30px)}
+#rest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:12px;margin-top:16px}
+#rest article{border:0;padding:0;border-radius:18px;background:var(--c);display:grid}
+#rest h3{font:600 clamp(16px,2vw,19px)/1.28 Figtree,system-ui,sans-serif;margin:0}
+.row{display:flex;flex-direction:column;justify-content:space-between;gap:12px;width:100%;min-height:136px;text-align:left;background:none;border:0;border-radius:18px;padding:16px}
+.row .meta{color:inherit;opacity:.8}.row .meta b{font-weight:600}
+#rest article.on{grid-column:1/-1}.on .row{min-height:0;padding-bottom:4px}.on h3{font-size:20px}
+.body{padding:4px 16px 14px;margin:0}.body .act button{color:var(--ink)}
+.t-france{--c:light-dark(#e3ebf6,#303c52)}.t-mexique{--c:light-dark(#fbe3dc,#55373a)}.t-science{--c:light-dark(#fcf0cb,#4d4430)}.t-nature{--c:light-dark(#e2eedf,#33473a)}.t-ia{--c:light-dark(#ebe4f5,#42385a)}.t-menaces{--c:light-dark(#f3e3ec,#4e3548)}
+.big{border:0;border-radius:99px;background:var(--btn);color:var(--btnink);font-weight:600;padding:12px 26px;margin-top:18px}
+#done{margin-top:22px;font-size:18px;color:var(--soft)}
+article p{max-width:66ch}
+.meta{font-size:14px;color:var(--soft);font-weight:500}.meta b{color:var(--ink)}
+.more p+p{margin-top:10px}.more a{color:var(--link);font-weight:600;overflow-wrap:anywhere}
+.more{display:grid;gap:12px;margin-top:12px}
+.act{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:10px}
+.act button{border:0;background:none;padding:6px 12px;border-radius:99px;font-size:15px;font-weight:600;color:var(--soft)}
+.act .open{background:var(--shade);color:var(--ink)}
+.act button[aria-pressed=true]{background:var(--pop);color:#432a3a}
+.empty{padding:36px 0;color:var(--soft)}
+[hidden]{display:none!important}
+@media(max-width:640px){header .in{grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:16px 18px}.wx{display:contents}.now{align-self:center}#temp{font-size:64px}#cond{font-size:18px;margin-top:4px;line-height:1.3}#det{font-size:15px;line-height:1.4}#days,#src{grid-column:1/-1;margin:0}.act button{padding:6px 10px}}
+</style></head><body>
+<header><div class="in">
+ <div class="top"><h1>Lucarne</h1><p id="date"></p></div>
+ <svg id="scene" viewBox="0 0 300 364" role="img" aria-label="Une lucarne en bois à l’ancienne, ouverte sur des montagnes de granit et le ciel du jour"></svg>
+ <div class="wx" aria-live="polite">
+  <div class="now"><div id="temp">…</div><p id="cond">J’ouvre la fenêtre</p><p id="det"></p></div>
+  <div id="days"></div>
+  <div id="place" hidden><p>Pour voir ton ciel, Lucarne a besoin de savoir où tu es. Ta position reste dans ton téléphone et sert seulement à demander la météo.</p><button id="geo" class="big" style="margin:0">Utiliser ma position</button><p id="geomsg" role="status"></p></div>
+  <p class="small" id="src"></p>
+ </div>
+</div></header>
+<main class="in">
+ <h2>Trois choses à savoir</h2>
+ <div id="news" class="list"><p class="empty">Les nouvelles arrivent…</p></div>
+ <p id="done" hidden>Voilà, tu es à jour. Le reste peut attendre.</p>
+ <section id="extra" hidden><h2>Vite fait</h2><div id="rest"></div>
+ <button id="next" class="big">Quatre de plus</button></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('lucarne-'+k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem('lucarne-'+k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T={france:'France',mexique:'Mexique',science:'Science',nature:'Nature',ia:'IA et ingénierie',menaces:'Menaces inattendues'};
+const today=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
+const fmt=(d,o)=>new Intl.DateTimeFormat('fr-FR',o).format(new Date(d+'T12:00'));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+let ed=null,sel=0,votes=load('votes',{}),pos=load('pos',null),sky=load('sky',null);const open=new Set();
+
+function icon(k){
+ const sun='<circle cx="17" cy="17" r="8" fill="#f6d377" stroke="#fff" stroke-width="3"/><circle cx="17" cy="17" r="8" fill="#f2b75c"/>',cl='<path fill="#fff" stroke="#35091d" stroke-width="1" d="M9 27a6 6 0 0 1 1-12 8 8 0 0 1 15-1 6.500 6.500 0 0 1 1 13z"/>';
+ const drops='<path stroke="#7fc4ff" stroke-width="2.500" stroke-linecap="round" d="M12 29l-1.500 4M18 29l-1.500 4M24 29l-1.500 4"/>';
+ return `<svg viewBox="0 0 34 34" aria-hidden="true">${k=='sun'?sun:k=='part'?'<circle cx="22" cy="11" r="7" fill="#f6d377"/>'+cl:k=='rain'?cl+drops:cl}</svg>`}
+function scene(k,night){
+ const s=night?['#2f3a66','#8a86b5']:k=='rain'?['#93a5ba','#d3dbe0']:k=='cloud'?['#a9c0d6','#e6ebed']:['#8fc1e3','#fbeadb'];
+ const orb=k=='sun'||k=='part'?`<circle cx="206" cy="92" r="20" fill="${night?'#fdf3d3':'#fbdc8c'}"/>`:'';
+ const cl=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="18" rx="9" fill="#fff" opacity="${night?.35:.85}"/>`;
+ const cs=k=='sun'?'':k=='part'?cl(168,102,80)+cl(70,84,66):cl(60,82,96)+cl(120,98,100)+cl(180,70,70);
+ let d='';if(k=='rain')for(let i=0;i<34;i++)d+=`M${36+(i*53)%232} ${120+(i*37)%180}l-3 13`;
+ // granite boulders, lit from the right
+ const R=(x,y,w,t=.72)=>{const e=w*t;return `<path d="M${x} ${y}c${-w*.04} ${-e*.7} ${w*.2} ${-e} ${w*.5} ${-e}s${w*.54} ${e*.35} ${w*.5} ${e}z" fill="#c9b09a"/><path d="M${x+w*.42} ${y-e*.99}c${w*.36} ${-e*.02} ${w*.62} ${e*.36} ${w*.58} ${e*.99}h${-w*.3}c${w*.06} ${-e*.45} ${-w*.06} ${-e*.8} ${-w*.28} ${-e*.99}z" fill="#e8d6c0"/>`};
+ const B=(x,y,w)=>`<path d="M${x} ${y}c${-w*.1} ${-w*.4} ${w*.2} ${-w*.55} ${w*.4} ${-w*.48}s${w*.7} ${-w*.02} ${w*.6} ${w*.48}z" fill="#7f9467"/><path d="M${x+w*.5} ${y}c${w*.12} ${-w*.2} ${w*.1} ${-w*.4} ${w*.02} ${-w*.5}c${w*.36} 0 ${w*.52} ${w*.2} ${w*.48} ${w*.5}z" fill="#9bad7d"/>`;
+ $('scene').innerHTML=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${s[0]}"/><stop offset=".62" stop-color="${s[1]}"/></linearGradient><clipPath id="cp"><path d="M34 336V148a116 116 0 0 1 232 0v188z"/></clipPath></defs>
+ <path d="M12 344V148a138 138 0 0 1 276 0v196z" fill="#a87f5e"/><path d="M12 344V148a138 138 0 0 1 276 0v196h-6V148a132 132 0 0 0-264 0v196z" fill="#c39a76"/><path d="M28 340V148a122 122 0 0 1 244 0v192z" fill="#7d5a41"/>
+ <g clip-path="url(#cp)"><path d="M30 28h240v312H30z" fill="url(#sk)"/>${orb}${cs}
+ <path d="M30 214l26-22 18 8 30-40 20 12 24-34 26 26 16-10 30 36 22-6 30 26v130H30z" fill="#a9a9c4"/>
+ <path d="M148 138l26 26 16-10 30 36 22-6 30 26v40l-54-24-26-34-22 8z" fill="#c2bcd0"/>
+ <path d="M30 240l30-26 22 10 34-34 18 10 22-16 34 34 24-8 58 40v90H30z" fill="#b79a86"/>
+ <path d="M156 184l34 34 24-8 58 40v24l-62-32-34-8-18-26z" fill="#d6bca5"/>
+ ${R(84,232,22)}${R(100,226,18)}${R(126,214,20)}${R(172,236,24)}${R(196,242,18)}${R(56,246,20)}${R(226,252,22)}${R(140,244,16)}
+ <path d="M30 268c50-20 90-16 130-4 40-10 76-6 112 6v72H30z" fill="#a3a878"/>
+ ${B(40,270,24)}${B(70,264,18)}${B(182,266,22)}${B(236,272,26)}${B(116,268,16)}
+ <path d="M30 300c70-18 150-14 242 0v42H30z" fill="#d9c094"/><path d="M150 340c-4-22 26-26 18-42-3-7-12-9-10-16h-5c-6 9 5 12 6 19 2 12-32 17-37 39z" fill="#efdcb8"/>
+ ${R(38,326,56,.7)}${R(82,332,34,.6)}${R(206,322,62,.72)}${R(186,330,32,.6)}${B(96,312,26)}${B(176,308,22)}
+ ${night||k=='rain'?`<path d="M30 28h240v312H30z" fill="${night?'#1f2850':'#6d7f95'}" opacity="${night?.45:.2}"/>`:''}
+ <path d="${d}" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>
+ <path d="M150 32v304M34 148h232M34 242h232" stroke="#7d5a41" stroke-width="9"/><path d="M148 32v304M34 146h232M34 240h232" stroke="#c39a76" stroke-width="5"/>
+ <circle cx="158" cy="196" r="4" fill="#e6c98a"/>
+ <path d="M0 336h300v20H0z" fill="#c39a76"/><path d="M0 336h300v5H0z" fill="#dcb894"/><path d="M10 356h280v7H10z" fill="#000" opacity=".13"/>`;
+}
+// Codes météo de l'OMM, tels que les donne Open-Meteo
+const code=c=>c<=1?['sun',c?'Plutôt ensoleillé':'Grand soleil']:c==2?['part','Quelques nuages']:c==3?['cloud','Couvert']:c<=48?['cloud','Brouillard']:c<=57?['rain','Bruine']:c<=67?['rain','Pluie']:c<=77?['cloud','Neige']:c<=82?['rain','Averses']:c<=86?['cloud','Averses de neige']:['rain','Orage'];
+function wx(){
+ $('place').hidden=!!pos;$('days').hidden=$('src').hidden=!pos;
+ const D=(sky?.days||[]).filter(d=>d.date>=today()).slice(0,4);
+ if(!pos||!D.length){$('temp').textContent=pos?'…':'';$('cond').textContent=pos?'Je regarde le ciel':'Où es-tu ?';$('det').textContent='';$('days').innerHTML='';$('src').textContent='';scene('sun',false);return}
+ sel=Math.min(sel,D.length-1);const d=D[sel],isT=d.date==today(),now=isT&&Date.now()-sky.at<36e5*2?sky.now:null,[k,l]=code(now?now.code:d.code);
+ $('temp').textContent=Math.round(now?now.t:d.max)+'°';$('cond').textContent=(l=='Grand soleil'||l=='Plutôt ensoleillé')&&now&&!now.day?'Ciel dégagé':l;
+ $('det').textContent=`Entre ${Math.round(d.min)}° et ${Math.round(d.max)}°. ${d.rain>=10?`Risque de pluie : ${d.rain} %.`:'Pas de pluie prévue.'}`;
+ $('days').innerHTML=D.map((x,i)=>`<button aria-pressed="${i==sel}" data-i="${i}">${x.date==today()?'Auj.':esc(cap(fmt(x.date,{weekday:'short'})))}${icon(code(x.code)[0])}<b>${Math.round(x.max)}°</b><span>${Math.round(x.min)}°</span></button>`).join('');
+ $('src').innerHTML=`Météo relevée ${new Date(sky.at).toDateString()==new Date().toDateString()?'à':'le '+new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long'}).format(sky.at)+' à'} ${new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit'}).format(sky.at)}, <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. <button id="move">Changer de lieu</button>`;
+ scene(k,now?!now.day:false);
+}
+async function getSky(){
+ if(!pos)return;
+ try{const q=new URLSearchParams({latitude:pos[0],longitude:pos[1],current:'temperature_2m,weather_code,is_day',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',timezone:'auto',forecast_days:7});
+  const x=await fetch('https://api.open-meteo.com/v1/forecast?'+q);if(!x.ok)throw 0;const j=await x.json(),y=j.daily;
+  sky={at:Date.now(),now:{t:j.current.temperature_2m,code:j.current.weather_code,day:j.current.is_day},days:y.time.map((date,i)=>({date,code:y.weather_code[i],max:y.temperature_2m_max[i],min:y.temperature_2m_min[i],rain:y.precipitation_probability_max[i]??0}))};save('sky',sky);wx();
+ }catch(e){if(!sky){$('temp').textContent='';$('cond').textContent='Météo injoignable';$('det').textContent='Elle reviendra avec la connexion.'}}
+}
+const setPos=(a,b)=>{pos=[+a.toFixed(2),+b.toFixed(2)];save('pos',pos);sky=null;save('sky',null);sel=0;wx();getSky()};
+const link=s=>/^https:\/\//.test(s.url)?`<a href="${esc(s.url)}" target="_blank" rel="noopener">Lire l’article sur ${esc(s.source)}${s.lang?` (en ${esc(s.lang)})`:''}</a>`:'';
+const meta=s=>`<span class="meta"><b>${esc(T[s.topic]||s.topic)}</b> · ${esc(fmt(s.date,{day:'numeric',month:'long'}))}</span>`;
+const long=s=>`<div>${(s.more||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div>${link(s)}<div class="act">${[[1,'Plus comme ça'],[-1,'Moins comme ça']].map(([v,n])=>`<button data-v="${v}" aria-pressed="${votes[s.id]?.v==v}">${n}</button>`).join('')}</div>`;
+let shown=4;
+// Les thèmes aimés remontent dans les petits carrés, à la prochaine ouverture
+const taste={};for(const v of Object.values(votes))taste[v.topic]=Math.max(-3,Math.min(3,(taste[v.topic]||0)+v.v));
+function split(){const S=ed?.stories||[];let t=S.filter(s=>s.top).slice(0,3);if(!t.length)t=S.slice(0,3);return[t,S.filter(s=>!t.includes(s)).map((s,i)=>[i-3*(taste[s.topic]||0),s]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])]}
+function news(){
+ const [t,r]=split();$('done').hidden=!t.length;$('extra').hidden=!r.length;
+ if(!t.length){$('news').innerHTML='<p class="empty">Pas encore de nouvelles dans la fenêtre.</p>';return}
+ $('news').innerHTML=t.map(s=>{const o=open.has(s.id);return `<article data-id="${esc(s.id)}">${meta(s)}<h3>${esc(s.title)}</h3><p>${esc(s.summary)}</p><div class="more" id="m-${esc(s.id)}" ${o?'':'hidden'}>${long(s)}</div><div class="act"><button class="open" aria-expanded="${o}" aria-controls="m-${esc(s.id)}">${o?'Refermer':'Approfondir'}</button></div></article>`}).join('');
+ rest();
+}
+function rest(){
+ const r=split()[1];
+ $('rest').innerHTML=r.slice(0,shown).map(s=>{const o=open.has(s.id);return `<article class="t-${T[s.topic]?s.topic:'france'} ${o?'on':''}" data-id="${esc(s.id)}"><button class="row open" aria-expanded="${o}" aria-controls="m-${esc(s.id)}"><span class="meta"><b>${esc(T[s.topic]||s.topic)}</b></span><h3>${esc(o?s.title:s.short||s.title)}</h3></button><div class="more body" id="m-${esc(s.id)}" ${o?'':'hidden'}><p>${esc(s.summary)}</p>${long(s)}</div></article>`}).join('');
+ $('next').hidden=r.length<=shown;
+}
+$('next').onclick=()=>{const n=shown;shown+=4;rest();$('rest').children[n]?.querySelector('button').focus()};
+$('days').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.i;wx();$('days').children[sel].focus()}};
+$('news').onclick=$('rest').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.closest('article'),id=a.dataset.id;
+ if(b.classList.contains('open')){const o=!open.has(id);o?open.add(id):open.delete(id);if(b.classList.contains('row')){const s=ed.stories.find(x=>x.id==id);a.classList.toggle('on',o);b.querySelector('h3').textContent=o?s.title:s.short||s.title}a.querySelector('.more').hidden=!o;if(!b.classList.contains('row'))b.textContent=o?'Refermer':'Approfondir';b.setAttribute('aria-expanded',o);return}
+ const s=ed.stories.find(x=>x.id==id),v=votes[id]?.v==b.dataset.v?0:+b.dataset.v;
+ votes[id]={v,topic:s.topic,at:Date.now()};
+ const keys=Object.keys(votes);if(keys.length>200)delete votes[keys.sort((x,y)=>votes[x].at-votes[y].at)[0]];
+ save('votes',votes);a.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==v))};
+$('src').onclick=e=>{if(e.target.id=='move'){pos=null;wx();$('geo').focus()}};
+$('geo').onclick=()=>{$('geomsg').textContent='Je te cherche…';
+ if(!navigator.geolocation){$('geomsg').textContent='Ce téléphone ne donne pas sa position.';return}
+ navigator.geolocation.getCurrentPosition(p=>{$('geomsg').textContent='';setPos(p.coords.latitude,p.coords.longitude)},()=>{$('geomsg').textContent='Je n’ai pas eu ta position. Vérifie que la localisation est autorisée, puis réessaie.'},{timeout:20000,maximumAge:6e5})};
+async function getNews(){try{const x=await fetch('news.json',{cache:'no-cache'});if(!x.ok)throw 0;const n=await x.json();if(n.date!=ed?.date||!ed){ed=n;news()}}catch(e){if(!ed)$('news').innerHTML='<p class="empty">Les nouvelles reviendront avec la connexion.</p>'}}
+function fresh(){$('date').textContent=cap(fmt(today(),{weekday:'long',day:'numeric',month:'long'}));wx();getSky();getNews()}
+// Un lien de réglage peut donner le lieu : #lieu=latitude,longitude. Il est retenu ici, puis effacé de l'adresse.
+const m=location.hash.match(/^#lieu=(-?[\d.]+),(-?[\d.]+)$/);
+if(m&&Math.abs(m[1])<=90&&Math.abs(m[2])<=180){history.replaceState(null,'',location.pathname);pos=[+(+m[1]).toFixed(2),+(+m[2]).toFixed(2)];save('pos',pos);sky=null}
+fresh();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+}
+</script></body></html>

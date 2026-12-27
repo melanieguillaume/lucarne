@@ -55,7 +55,8 @@ article h3{font-size:clamp(23px,3vw,28px);line-height:1.18;margin:4px 0 8px}
 #done{margin-top:22px;font-size:18px;color:var(--soft)}
 article p{max-width:66ch}
 .meta{font-size:14px;color:var(--soft);font-weight:500}.meta b{color:var(--ink)}
-.read p{font-size:17px;line-height:1.6}.read p+p{margin-top:12px}.read h4{font:700 18px/1.3 Figtree,system-ui,sans-serif;margin:24px 0 6px}.read h4:first-child{margin-top:4px}.from{font-size:14px;color:var(--soft)}.body .from{color:var(--ink)}article{scroll-margin-top:12px}.more a{color:var(--link);font-weight:600;overflow-wrap:anywhere}
+.read p{font-size:17px;line-height:1.6}.read p+p{margin-top:12px}.read h4{font:700 18px/1.3 Figtree,system-ui,sans-serif;margin:24px 0 6px}.read h4:first-child{margin-top:4px}.from{font-size:14px;color:var(--soft)}.body .from{color:var(--ink)}article{scroll-margin-top:12px}
+#axel{margin-top:40px;font-size:15px;color:var(--soft)}#axel p{margin:0 0 10px;max-width:60ch}#axel button{border:0;border-radius:99px;padding:8px 16px;margin:0 8px 8px 0;background:var(--shade);color:var(--ink);font-weight:600}#axel input{display:block;box-sizing:border-box;width:100%;min-height:48px;margin:6px 0 12px;padding:8px 14px;font:inherit;color:var(--ink);background:none;border:1.5px solid currentColor;border-radius:14px}.more a{color:var(--link);font-weight:600;overflow-wrap:anywhere}
 .more{display:grid;gap:12px;margin-top:12px}
 .act{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:10px}
 .act button{border:0;background:none;padding:6px 12px;border-radius:99px;font-size:15px;font-weight:600;color:var(--soft)}
@@ -81,6 +82,7 @@ article p{max-width:66ch}
  <p id="done" hidden>Voilà, tu es à jour. Le reste peut attendre.</p>
  <section id="extra" hidden><h2>Vite fait</h2><div id="rest"></div>
  <button id="next" class="big">Quatre de plus</button></section>
+ <section id="axel"></section>
 </main>
 <script>
 {
@@ -180,7 +182,36 @@ $('src').onclick=e=>{if(e.target.id=='move'){pos=null;wx();$('geo').focus()}};
 $('geo').onclick=()=>{$('geomsg').textContent='Je te cherche…';
  if(!navigator.geolocation){$('geomsg').textContent='Ce téléphone ne donne pas sa position.';return}
  navigator.geolocation.getCurrentPosition(p=>{$('geomsg').textContent='';setPos(p.coords.latitude,p.coords.longitude)},()=>{$('geomsg').textContent='Je n’ai pas eu ta position. Vérifie que la localisation est autorisée, puis réessaie.'},{timeout:20000,maximumAge:6e5})};
-async function getNews(){try{const x=await fetch('news.json',{cache:'no-cache'});if(!x.ok)throw 0;const n=await x.json();if(JSON.stringify(n)!=JSON.stringify(ed)){ed=n;news()}}catch(e){if(!ed)$('news').innerHTML='<p class="empty">Les nouvelles reviendront avec la connexion.</p>'}}
+// Prévenir Axel. Le lien privé reste dans ce téléphone, ne jamais l'écrire ici.
+const AXD='https://in.kinusercontent.com/';
+let ax=load('axel',{lien:'',sent:''}),axBusy=false,axForm=false;
+const axGood=l=>{const i=l.indexOf('#');return l.startsWith(AXD)&&i>0&&i<l.length-1&&!/\s/.test(l)};
+const axTitles=()=>{const [t,o]=split();return [...t,...o].map(s=>s.en).filter(Boolean)};
+// no-cors : la réponse est illisible, on sait seulement que c'est parti. Sans réseau, ça repart à la prochaine ouverture.
+async function axSend(){
+ const titles=ed?axTitles():[];
+ if(axBusy||!ax.lien||!titles.length||ax.sent==ed.date)return axSay();
+ axBusy=true;axSay();const lien=ax.lien,day=ed.date,i=lien.indexOf('#');
+ try{await fetch(lien.slice(0,i),{method:'POST',mode:'no-cors',keepalive:true,referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain'},body:JSON.stringify({code:lien.slice(i+1),app:'Lucarne',day,titles,message:`I just opened Lucarne, my little news app. Today's headlines: ${titles.map((x,n)=>`${n+1}. ${x}`).join(' ')}`})});
+  if(ax.lien==lien){ax.sent=day;save('axel',ax)}}catch(e){}
+ axBusy=false;axSay();
+}
+function axSay(){
+ if(axForm)return;
+ $('axel').innerHTML=!ax.lien?'<button data-a="form">Envoyer les titres à Axel</button>':`<p role="status">${axBusy?'Les titres partent vers Axel…':ed&&ax.sent==ed.date?'Les titres du jour sont partis vers Axel.':ed&&!axTitles().length?'Axel recevra les titres de la prochaine édition.':'Les titres partiront vers Axel dès qu’il y aura du réseau.'}</p><button data-a="form">Régler</button>`;
+}
+function axOpen(){
+ axForm=true;
+ $('axel').innerHTML=`<p>Chaque jour, quand tu ouvres Lucarne, Axel reçoit les titres en anglais. Son lien reste dans ce téléphone.</p><label>Lien d’Axel pour Lucarne<input id="axl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="axerr" value="${esc(ax.lien)}"></label><p id="axerr" role="status"></p><button data-a="ok">Enregistrer</button><button data-a="back">Retour</button>${ax.lien?'<button data-a="off">Enlever le lien</button>':''}`;
+}
+$('axel').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
+ if(a=='form')return axOpen();
+ if(a=='ok'){const l=$('axl').value.trim();
+  if(!axGood(l)){$('axerr').textContent=l?`Ce lien ne marche pas. Il doit commencer par ${AXD} et contenir un # suivi du code.`:'Colle d’abord le lien d’Axel.';$('axl').focus();return}
+  if(l!=ax.lien){ax={lien:l,sent:''};save('axel',ax)}}
+ if(a=='off'){ax={lien:'',sent:''};save('axel',ax)}
+ axForm=false;axSend();$('axel').querySelector('button').focus()};
+async function getNews(){try{const x=await fetch('news.json',{cache:'no-cache'});if(!x.ok)throw 0;const n=await x.json();if(JSON.stringify(n)!=JSON.stringify(ed)){ed=n;news()}axSend()}catch(e){if(!ed)$('news').innerHTML='<p class="empty">Les nouvelles reviendront avec la connexion.</p>'}}
 function fresh(){$('date').textContent=cap(fmt(today(),{weekday:'long',day:'numeric',month:'long'}));wx();getSky();getNews()}
 // Un lien de réglage peut donner le lieu : #lieu=latitude,longitude. Il est retenu ici, puis effacé de l'adresse.
 const m=location.hash.match(/^#lieu=(-?[\d.]+),(-?[\d.]+)$/);

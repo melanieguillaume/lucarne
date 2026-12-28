@@ -186,26 +186,30 @@ $('geo').onclick=()=>{$('geomsg').textContent='Je te cherche…';
 const AXD='https://in.kinusercontent.com/';
 let ax=load('axel',{lien:'',sent:''}),axBusy=false,axForm=false;
 const axGood=l=>{const i=l.indexOf('#');return l.startsWith(AXD)&&i>0&&i<l.length-1&&!/\s/.test(l)};
-const axTitles=()=>{const [t,o]=split();return [...t,...o].map(s=>s.en).filter(Boolean)};
+const axStories=()=>{const [t,o]=split();return [...t,...o].filter(s=>s.en).map(s=>({title:s.en,summary:s.enSum||'',top:t.includes(s)}))};
+// Le texte prêt à lire : les nouvelles principales d'abord, chacune avec son petit résumé
+const axMessage=S=>{const line=(x,n)=>`${n+1}. ${x.title}.${x.summary?' '+x.summary:''}`,a=S.filter(x=>x.top),b=S.filter(x=>!x.top);
+ return `I just opened Lucarne, my little news app. Here is what I am reading today. Main stories: ${a.map(line).join(' ')}${b.length?` Also in the news: ${b.map((x,n)=>line(x,n+a.length)).join(' ')}`:''}`};
 // no-cors : la réponse est illisible, on sait seulement que c'est parti. Sans réseau, ça repart à la prochaine ouverture.
-async function axSend(){
- const titles=ed?axTitles():[];
- if(axBusy||!ax.lien||!titles.length||ax.sent==ed.date)return axSay();
+async function axSend(again){
+ const stories=ed?axStories():[];
+ if(axBusy||!ax.lien||!stories.length||ax.sent==ed.date&&!again)return axSay();
  axBusy=true;axSay();const lien=ax.lien,day=ed.date,i=lien.indexOf('#');
- try{await fetch(lien.slice(0,i),{method:'POST',mode:'no-cors',keepalive:true,referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain'},body:JSON.stringify({code:lien.slice(i+1),app:'Lucarne',day,titles,message:`I just opened Lucarne, my little news app. Today's headlines: ${titles.map((x,n)=>`${n+1}. ${x}`).join(' ')}`})});
-  if(ax.lien==lien){ax.sent=day;save('axel',ax)}}catch(e){}
- axBusy=false;axSay();
+ try{await fetch(lien.slice(0,i),{method:'POST',mode:'no-cors',keepalive:true,referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain'},body:JSON.stringify({code:lien.slice(i+1),app:'Lucarne',day,titles:stories.map(x=>x.title),stories,message:axMessage(stories),...(again?{resend:true}:{})})});
+  if(ax.lien==lien){ax.sent=day;save('axel',ax)}}catch(e){again=again&&'ko'}
+ axBusy=false;axSay(again);
 }
-function axSay(){
+function axSay(again){
  if(axForm)return;
- $('axel').innerHTML=!ax.lien?'<button data-a="form">Envoyer les titres à Axel</button>':`<p role="status">${axBusy?'Les titres partent vers Axel…':ed&&ax.sent==ed.date?'Les titres du jour sont partis vers Axel.':ed&&!axTitles().length?'Axel recevra les titres de la prochaine édition.':'Les titres partiront vers Axel dès qu’il y aura du réseau.'}</p><button data-a="form">Régler</button>`;
+ $('axel').innerHTML=!ax.lien?'<button data-a="form">Envoyer les nouvelles à Axel</button>':`<p role="status">${axBusy?'Les nouvelles partent vers Axel…':ed&&ax.sent==ed.date?(again=='ko'?'Pas de réseau, réessaie plus tard.':again?'C’est reparti vers Axel.':'Les nouvelles du jour sont parties vers Axel.'):ed&&!axStories().length?'Axel recevra les nouvelles de la prochaine édition.':'Les nouvelles partiront vers Axel dès qu’il y aura du réseau.'}</p>${!axBusy&&ed&&ax.sent==ed.date?'<button data-a="again">Renvoyer</button>':''}<button data-a="form">Régler</button>`;
 }
 function axOpen(){
  axForm=true;
- $('axel').innerHTML=`<p>Chaque jour, quand tu ouvres Lucarne, Axel reçoit les titres en anglais. Son lien reste dans ce téléphone.</p><label>Lien d’Axel pour Lucarne<input id="axl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="axerr" value="${esc(ax.lien)}"></label><p id="axerr" role="status"></p><button data-a="ok">Enregistrer</button><button data-a="back">Retour</button>${ax.lien?'<button data-a="off">Enlever le lien</button>':''}`;
+ $('axel').innerHTML=`<p>Chaque jour, quand tu ouvres Lucarne, Axel reçoit les titres et un petit résumé, en anglais. Son lien reste dans ce téléphone.</p><label>Lien d’Axel pour Lucarne<input id="axl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="axerr" value="${esc(ax.lien)}"></label><p id="axerr" role="status"></p><button data-a="ok">Enregistrer</button><button data-a="back">Retour</button>${ax.lien?'<button data-a="off">Enlever le lien</button>':''}`;
 }
 $('axel').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
  if(a=='form')return axOpen();
+ if(a=='again')return axSend(true);
  if(a=='ok'){const l=$('axl').value.trim();
   if(!axGood(l)){$('axerr').textContent=l?`Ce lien ne marche pas. Il doit commencer par ${AXD} et contenir un # suivi du code.`:'Colle d’abord le lien d’Axel.';$('axl').focus();return}
   if(l!=ax.lien){ax={lien:l,sent:''};save('axel',ax)}}

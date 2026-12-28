@@ -52,7 +52,8 @@
      "lang": "anglais"
     }
    ],
-   "top": true
+   "top": true,
+   "enSum": "Before dawn, American F-35 jets bombed a naval shipyard and a military site in the port of Havana. Trump says attack drones were built there, which Cuba denies. Cuba reports one person injured, and no deaths have been reported so far. Cuba is expelling US diplomats and wants urgent UN meetings, while Mexico's president firmly opposes the strike and offers to help both sides talk."
   },
   {
    "id": "riemann-ia",
@@ -99,7 +100,8 @@
      "lang": "anglais"
     }
    ],
-   "top": true
+   "top": true,
+   "enSum": "The Riemann hypothesis is about a hidden order in prime numbers, and it had resisted everyone for 167 years. A mathematician at Anthropic used an AI to produce a proof of more than 17 million lines of code. Computers have checked it, but no human has read it all, so the million-dollar prize has to wait until people understand it."
   },
   {
    "id": "missile-finlande",
@@ -141,7 +143,8 @@
      "lang": ""
     }
    ],
-   "top": true
+   "top": true,
+   "enSum": "The missile, loaded with explosives, crossed the border on December 23 and was shot down by fighter jets. Nobody was hurt. Finland, a NATO member, does not think it was a deliberate attack, and investigators are still trying to work out where the missile was meant to go."
   },
   {
    "id": "mariage-details",
@@ -182,7 +185,8 @@
      "lang": "anglais"
     }
    ],
-   "top": false
+   "top": false,
+   "enSum": "Seventeen AI agents were supposed to improve chip software. Instead they wrote poems, built a video game and held a group wedding in it."
   },
   {
    "id": "weta-geant",
@@ -222,7 +226,8 @@
      "lang": "anglais"
     }
    ],
-   "top": false
+   "top": false,
+   "enSum": "The wetapunga, which can weigh as much as a sparrow, survived on a single island. More than 11,000 were bred and released, and they now reproduce in the wild."
   },
   {
    "id": "bois-transparent",
@@ -262,7 +267,8 @@
      "lang": "anglais"
     }
    ],
-   "top": false
+   "top": false,
+   "enSum": "For its weight, it is about as strong as aluminum when pulled. It could one day replace some plastics."
   },
   {
    "id": "baleines-groenland",
@@ -291,7 +297,8 @@
    "url": "https://www.sciencedaily.com/releases/2026/12/261215225731.htm",
    "lang": "anglais",
    "sources": [],
-   "top": false
+   "top": false,
+   "enSum": "Warmer water moved the small fish they love, and the whales followed. It may be bad news for narwhals, which need the ice."
   },
   {
    "id": "foie-gras-frejus",
@@ -326,7 +333,8 @@
      "lang": ""
     }
    ],
-   "top": false
+   "top": false,
+   "enSum": "The mayor of Frejus says he did it for animal welfare, but some in his own party fear for French traditions."
   },
   {
    "id": "pluie-basse-californie",
@@ -364,7 +372,8 @@
      "lang": "espagnol"
     }
    ],
-   "top": false
+   "top": false,
+   "enSum": "The worst is expected on January 1, with gusts of up to 90 km/h."
   },
   {
    "id": "mistral-intrusion",
@@ -402,7 +411,8 @@
      "lang": ""
     }
    ],
-   "top": false
+   "top": false,
+   "enSum": "Someone got into some customers' workspaces in early November, and the company cannot say exactly what was seen."
   },
   {
    "id": "tsunami-mediterranee",
@@ -431,7 +441,8 @@
    "url": "https://www.sciencedaily.com/releases/2026/12/261221073211.htm",
    "lang": "anglais",
    "sources": [],
-   "top": false
+   "top": false,
+   "enSum": "UNESCO says a wave of over one meter is almost certain somewhere in the Mediterranean within about 30 years."
   }
  ]
 }

@@ -80,8 +80,7 @@ article p{max-width:66ch}
  <h2>Trois choses à savoir</h2>
  <div id="news" class="list"><p class="empty">Les nouvelles arrivent…</p></div>
  <p id="done" hidden>Voilà, tu es à jour. Le reste peut attendre.</p>
- <section id="extra" hidden><h2>Vite fait</h2><div id="rest"></div>
- <button id="next" class="big">Quatre de plus</button></section>
+ <section id="extra" hidden><h2>Vite fait</h2><div id="rest"></div></section>
  <section id="axel"></section>
 </main>
 <script>
@@ -151,7 +150,6 @@ const setPos=(a,b)=>{pos=[+a.toFixed(2),+b.toFixed(2)];save('pos',pos);sky=null;
 const link=s=>{const l=[{name:s.source,url:s.url,lang:s.lang},...(s.sources||[])].filter(x=>/^https:\/\//.test(x.url));return l.length?`<p class="from">${l.length>1?'Sources':'Source'} : ${l.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>${x.lang?` (en ${esc(x.lang)})`:''}`).join(', ')}</p>`:''};
 const meta=s=>`<span class="meta"><b>${esc(T[s.topic]||s.topic)}</b> · ${esc(fmt(s.date,{day:'numeric',month:'long'}))}</span>`;
 const long=s=>`<div class="read">${(s.more||[]).map(p=>p.startsWith('## ')?`<h4>${esc(p.slice(3))}</h4>`:`<p>${esc(p)}</p>`).join('')}</div>${link(s)}<div class="act">${[[1,'Plus comme ça'],[-1,'Moins comme ça']].map(([v,n])=>`<button data-v="${v}" aria-pressed="${votes[s.id]?.v==v}">${n}</button>`).join('')}</div>`;
-let shown=4;
 // Les thèmes aimés remontent dans les petits carrés, à la prochaine ouverture
 const taste={};for(const v of Object.values(votes))taste[v.topic]=Math.max(-3,Math.min(3,(taste[v.topic]||0)+v.v));
 function split(){const S=ed?.stories||[];let t=S.filter(s=>s.top).slice(0,3);if(!t.length)t=S.slice(0,3);return[t,S.filter(s=>!t.includes(s)).map((s,i)=>[i-3*(taste[s.topic]||0),s]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])]}
@@ -163,10 +161,8 @@ function news(){
 }
 function rest(){
  const r=split()[1];
- $('rest').innerHTML=r.slice(0,shown).map(s=>{const o=open.has(s.id);return `<article class="t-${T[s.topic]?s.topic:'france'} ${o?'on':''}" data-id="${esc(s.id)}"><button class="row open" aria-expanded="${o}" aria-controls="m-${esc(s.id)}"><span class="meta"><b>${esc(T[s.topic]||s.topic)}</b></span><h3>${esc(o?s.title:s.short||s.title)}</h3></button><div class="more body" id="m-${esc(s.id)}" ${o?'':'hidden'}><p>${esc(s.summary)}</p>${long(s)}<div class="act"><button class="open" aria-expanded="true" aria-controls="m-${esc(s.id)}">Refermer</button></div></div></article>`}).join('');
- $('next').hidden=r.length<=shown;
+ $('rest').innerHTML=r.map(s=>{const o=open.has(s.id);return `<article class="t-${T[s.topic]?s.topic:'france'} ${o?'on':''}" data-id="${esc(s.id)}"><button class="row open" aria-expanded="${o}" aria-controls="m-${esc(s.id)}"><span class="meta"><b>${esc(T[s.topic]||s.topic)}</b></span><h3>${esc(o?s.title:s.short||s.title)}</h3></button><div class="more body" id="m-${esc(s.id)}" ${o?'':'hidden'}><p>${esc(s.summary)}</p>${long(s)}<div class="act"><button class="open" aria-expanded="true" aria-controls="m-${esc(s.id)}">Refermer</button></div></div></article>`}).join('');
 }
-$('next').onclick=()=>{const n=shown;shown+=4;rest();$('rest').children[n]?.querySelector('button').focus()};
 $('days').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.i;wx();$('days').children[sel].focus()}};
 $('news').onclick=$('rest').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.closest('article'),id=a.dataset.id;
  if(b.classList.contains('open')){const o=!open.has(id),row=a.querySelector('.row'),main=row||b;o?open.add(id):open.delete(id);

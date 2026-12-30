@@ -1,5 +1,11 @@
 {
  "date": "2026-12-29",
+ "quote": {
+  "text": "Sans la moindre métaphore et dans toute l’acception du mot, vivre, c’est brûler.",
+  "author": "Victor Hugo",
+  "work": "Choses vues",
+  "when": "1846"
+ },
  "stories": [
   {
    "id": "cuba-onu",
